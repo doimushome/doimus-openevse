@@ -1,0 +1,31 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "title": "Charger IP address",
+        "placeholder": "192.168.1.30",
+        "description": "LAN address of the OpenEVSE Wi-Fi gateway. Find it in your router's device list."
+      },
+      "port": {
+        "type": "integer",
+        "title": "HTTP port",
+        "default": 80,
+        "minimum": 1,
+        "maximum": 65535,
+        "advanced": true,
+        "description": "OpenEVSE gateway HTTP port (default 80)."
+      },
+      "pollInterval": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 10,
+        "minimum": 2,
+        "maximum": 300,
+        "advanced": true,
+        "description": "How often to read the charger's HTTP status."
+      }
+    }
+  }
+}

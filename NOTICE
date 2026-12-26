@@ -1,0 +1,21 @@
+doimus-openevse is an independent implementation for the Doimus native plugin API of
+the OpenEVSE local HTTP API. The implementation was written against the charger's
+published REST endpoints and JSON fields (facts about the device).
+
+Written with reference to:
+- Home Assistant OpenEVSE integration (Apache-2.0) — https://github.com/home-assistant/core/tree/dev/homeassistant/components/openevse
+  Copyright (c) Home Assistant contributors
+  Consulted for the status/state mapping, entity/control set and `python-openevse-http` usage; independent reimplementation for the Doimus plugin API. No upstream code included.
+- python-openevse-http (Apache-2.0) — https://github.com/firstof9/python-openevse-http
+  Copyright (c) Chris Nowak (@firstof9) and contributors
+  Consulted for endpoint paths, `/override` merge behaviour and field scaling; independent reimplementation for the Doimus plugin API. No upstream code included.
+- OpenEVSE for Home Assistant (MIT) — https://github.com/firstof9/openevse
+  Copyright (c) Chris Nowak (@firstof9) and contributors
+  Consulted for documented override state semantics (active = charge, disabled = stop). No upstream code included.
+- OpenEVSE ESP32 firmware (Apache-2.0) — https://github.com/OpenEVSE/openevse_esp32_firmware
+  Copyright (c) OpenEVSE contributors
+  Consulted for `/override` request payload shapes and mode 3/EVSE state codes. No upstream code included.
+
+The Doimus plugin API replaces Home Assistant's config flow and coordinator;
+the HTTP client, state mapping and UI descriptor were written for Node.js and
+the Doimus hub.

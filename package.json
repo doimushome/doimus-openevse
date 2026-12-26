@@ -1,0 +1,33 @@
+{
+  "name": "doimus-openevse",
+  "version": "0.1.0",
+  "description": "Doimus plugin for OpenEVSE EV chargers over the local HTTP API",
+  "license": "MIT",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-openevse.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-openevse/issues",
+  "homepage": "https://github.com/doimushome/doimus-openevse#readme",
+  "keywords": [
+    "doimus",
+    "plugin",
+    "openevse",
+    "ev",
+    "charger",
+    "wallbox"
+  ],
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {}
+}
