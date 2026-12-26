@@ -48,8 +48,9 @@ One `car_charger` device per gateway:
 
 Protocol references consulted (independent implementation, no upstream code included):
 
-- [Home Assistant OpenEVSE integration](https://www.home-assistant.io/integrations/openevse/)
+- [Home Assistant OpenEVSE integration](https://github.com/home-assistant/core/tree/dev/homeassistant/components/openevse) — [docs](https://www.home-assistant.io/integrations/openevse/)
 - [python-openevse-http](https://github.com/firstof9/python-openevse-http)
+- [OpenEVSE for Home Assistant](https://github.com/firstof9/openevse)
 - [OpenEVSE ESP32 firmware](https://github.com/OpenEVSE/openevse_esp32_firmware)
 
 ## Tests
