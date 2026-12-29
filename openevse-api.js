@@ -122,20 +122,20 @@ class OpenEvseApi {
     );
   }
 
-  async getStatus() {
-    const data = await this.request("GET", "/status");
+  async _getJson(path, label) {
+    const data = await this.request("GET", path);
     if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error("Unexpected status response");
+      throw new Error(`Unexpected ${label} response`);
     }
     return data;
   }
 
+  async getStatus() {
+    return this._getJson("/status", "status");
+  }
+
   async getConfig() {
-    const data = await this.request("GET", "/config");
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-      throw new Error("Unexpected config response");
-    }
-    return data;
+    return this._getJson("/config", "config");
   }
 
   async getOverride() {

@@ -106,10 +106,9 @@ function failDevice(current, deviceId, meta, err) {
   } catch (_) {}
 }
 
-async function pollOnce(api) {
+async function pollOnce() {
   const current = active;
-  if (!current || current.stopped || current.polling || !api) return;
-  if (!current.client || !devices.size) return;
+  if (!current || current.stopped || current.polling || !current.client) return;
   current.polling = true;
   try {
     for (const [deviceId, meta] of devices) {
@@ -120,7 +119,7 @@ async function pollOnce(api) {
         meta.maxCurrentLimit = state.max_current_limit;
         meta.minCurrent = state.min_current;
         meta.offlineLogged = false;
-        api.updateDeviceState(deviceId, state);
+        current.api.updateDeviceState(deviceId, state);
       } catch (err) {
         failDevice(current, deviceId, meta, err);
       }
@@ -135,7 +134,7 @@ function scheduleNext(current) {
   current.timer = setTimeout(async () => {
     current.timer = null;
     if (current.stopped) return;
-    await pollOnce(savedApi);
+    await pollOnce();
     scheduleNext(current);
   }, current.pollMs);
   current.timer.unref();
@@ -143,14 +142,12 @@ function scheduleNext(current) {
 
 function pollSoon() {
   setTimeout(() => {
-    pollOnce(savedApi).catch(() => {});
+    pollOnce().catch(() => {});
   }, 2500).unref();
 }
 
 async function testConfig() {
-  const cfg = readConfig(
-    savedApi && typeof savedApi.getConfig === "function" ? savedApi.getConfig() : {},
-  );
+  const cfg = readConfig(savedApi?.getConfig?.());
   if (!cfg.ip) return { ok: false, message: "Set the charger IP address first." };
   try {
     const client = makeClient(cfg);
@@ -176,13 +173,12 @@ async function handleCommand(deviceId, key, value) {
   if (!meta) return;
 
   try {
+    let patch = null;
     if (key === "on") {
       const payload = { ...(await current.client.getOverride()) };
       payload.state = value ? "active" : "disabled";
       await current.client.setOverride(payload);
-      try {
-        current.api.updateDeviceState(deviceId, { on: Boolean(value) });
-      } catch (_) {}
+      patch = { on: Boolean(value) };
     } else if (key === "max_current") {
       if (value === null || value === undefined || value === "") {
         throw new Error("Invalid current value");
@@ -194,20 +190,19 @@ async function handleCommand(deviceId, key, value) {
       const amps = Math.max(min, Math.min(max, Math.round(requested)));
       const payload = { ...(await current.client.getOverride()), charge_current: amps };
       await current.client.setOverride(payload);
-      try {
-        current.api.updateDeviceState(deviceId, { max_current: amps });
-      } catch (_) {}
+      patch = { max_current: amps };
     } else if (key === "divert_mode") {
       if (value !== "fast" && value !== "eco") {
         throw new Error("Divert mode must be fast or eco");
       }
       await current.client.writeDivertMode(value);
-      try {
-        current.api.updateDeviceState(deviceId, { divert_mode: value });
-      } catch (_) {}
+      patch = { divert_mode: value };
     } else {
       return;
     }
+    try {
+      current.api.updateDeviceState(deviceId, patch);
+    } catch (_) {}
     pollSoon();
   } catch (err) {
     log("warn", `${key} failed for ${meta.name}: ${err.message || err}`);
@@ -306,7 +301,7 @@ function __setClientFactory(factory) {
 }
 
 function __pollOnce() {
-  return pollOnce(savedApi);
+  return pollOnce();
 }
 
 module.exports = {
